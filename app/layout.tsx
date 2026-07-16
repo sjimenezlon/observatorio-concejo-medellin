@@ -9,12 +9,18 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
-  metadataBase: new URL("https://observatorio-concejo-medellin.vercel.app"),
+  metadataBase: new URL("https://observatorio-concejo-medellin-omega.vercel.app"),
+  robots: { index: false, follow: false, noarchive: true },
   openGraph: {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
     type: "website",
     locale: "es_CO",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
   },
 };
 

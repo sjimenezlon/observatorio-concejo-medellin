@@ -9,12 +9,13 @@ export default function MapLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="h-screen flex flex-col">
+      <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
       <Header onMobileMenuToggle={() => setMobileMenuOpen(true)} />
       <MobileSidebar
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
       />
-      <main className="flex-1 relative overflow-hidden">{children}</main>
+      <main id="contenido-principal" tabIndex={-1} className="flex-1 relative overflow-hidden">{children}</main>
     </div>
   );
 }

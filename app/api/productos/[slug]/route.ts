@@ -3,14 +3,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(
   _request: Request,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
+    const { slug } = await params;
     const supabase = createClient();
     const { data, error } = await supabase
       .from("productos")
       .select("*")
-      .eq("slug", params.slug)
+      .eq("slug", slug)
       .single();
     if (error) throw error;
     return NextResponse.json(data);

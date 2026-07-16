@@ -1,4 +1,12 @@
 name: ETL Data Refresh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etl-data-refresh
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: '0 6 * * 1'  # Every Monday at 6 AM UTC
@@ -15,10 +23,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -41,3 +51,4 @@ jobs:
           name: data-report
           path: DATA_REPORT.md
           retention-days: 30
+          if-no-files-found: warn

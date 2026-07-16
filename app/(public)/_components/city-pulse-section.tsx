@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatNumber } from "@/lib/utils";
 import { getSequentialColor } from "@/components/charts/chart-colors";
 import type { ChoroplethDatum } from "@/lib/types/chart";
+import Link from "next/link";
+import { ArrowRight, MapPinned } from "lucide-react";
 
 const indicators = [
   { value: "homicidios", label: "Tasa de homicidios" },
@@ -16,40 +18,37 @@ const indicators = [
   { value: "cobertura_edu", label: "Cobertura educativa" },
 ];
 
-const fallbackChoropleth: ChoroplethDatum[] = [
-  { codigo: "COM01", nombre: "Popular", valor: 32.1 },
-  { codigo: "COM02", nombre: "Santa Cruz", valor: 28.4 },
-  { codigo: "COM03", nombre: "Manrique", valor: 25.7 },
-  { codigo: "COM04", nombre: "Aranjuez", valor: 18.2 },
-  { codigo: "COM05", nombre: "Castilla", valor: 14.6 },
-  { codigo: "COM06", nombre: "Doce de Octubre", valor: 20.1 },
-  { codigo: "COM07", nombre: "Robledo", valor: 12.3 },
-  { codigo: "COM08", nombre: "Villa Hermosa", valor: 22.8 },
-  { codigo: "COM09", nombre: "Buenos Aires", valor: 19.5 },
-  { codigo: "COM10", nombre: "La Candelaria", valor: 35.2 },
-  { codigo: "COM11", nombre: "Laureles-Estadio", valor: 5.1 },
-  { codigo: "COM12", nombre: "La America", valor: 7.8 },
-  { codigo: "COM13", nombre: "San Javier", valor: 27.3 },
-  { codigo: "COM14", nombre: "El Poblado", valor: 3.2 },
-  { codigo: "COM15", nombre: "Guayabal", valor: 11.4 },
-  { codigo: "COM16", nombre: "Belen", valor: 9.7 },
-];
-
 type CityPulseSectionProps = {
   serverChoroplethData?: Record<string, ChoroplethDatum[]>;
 };
 
 export function CityPulseSection({ serverChoroplethData }: CityPulseSectionProps) {
-  const [selectedIndicator, setSelectedIndicator] = useState("homicidios");
+  const availableIndicators = indicators.filter((indicator) => serverChoroplethData?.[indicator.value]?.length);
+  const [selectedIndicator, setSelectedIndicator] = useState(availableIndicators[0]?.value ?? "");
   const [hoveredComuna, setHoveredComuna] = useState<ChoroplethDatum | null>(null);
 
-  // Use server data if available, fall back to mock transformations
-  const choroplethMap = serverChoroplethData ?? {
-    homicidios: fallbackChoropleth,
-    desempleo: fallbackChoropleth.map((d) => ({ ...d, valor: Math.round((d.valor * 0.4 + 5) * 10) / 10 })),
-    pm25: fallbackChoropleth.map((d) => ({ ...d, valor: Math.round((d.valor * 0.8 + 15) * 10) / 10 })),
-    cobertura_edu: fallbackChoropleth.map((d) => ({ ...d, valor: Math.round((100 - d.valor * 0.3) * 10) / 10 })),
-  };
+  const choroplethMap = serverChoroplethData ?? {};
+
+  if (!availableIndicators.length) {
+    return (
+      <SectionWrapper className="bg-muted/25">
+        <div className="grid items-center gap-6 rounded-3xl border bg-background p-6 sm:p-8 lg:grid-cols-[auto_1fr_auto]">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-institucional/10 text-institucional">
+            <MapPinned className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="font-serif text-2xl font-bold">Cobertura territorial en preparación</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Aún no hay valores por comuna con cobertura suficiente para comparar. El mapa no mostrará estimaciones ni datos de ejemplo como si fueran oficiales.
+            </p>
+          </div>
+          <Link href="/anexo-tecnico" className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold text-institucional hover:bg-muted">
+            Revisar fuentes <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </SectionWrapper>
+    );
+  }
 
   const data = choroplethMap[selectedIndicator] || [];
   const values = data.map((d) => d.valor);
@@ -76,7 +75,7 @@ export function CityPulseSection({ serverChoroplethData }: CityPulseSectionProps
             <Select value={selectedIndicator} onValueChange={setSelectedIndicator}>
               <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {indicators.map((ind) => (
+                {availableIndicators.map((ind) => (
                   <SelectItem key={ind.value} value={ind.value}>{ind.label}</SelectItem>
                 ))}
               </SelectContent>

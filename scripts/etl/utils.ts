@@ -1,5 +1,4 @@
 import { supabaseAdmin, log } from "./config";
-import type { ComunaMapping } from "./types";
 
 // ── Sleep ────────────────────────────────────────────────────
 

@@ -33,7 +33,7 @@ export function HeaderSection({ slug }: HeaderSectionProps) {
       </div>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Calendar className="h-4 w-4" />
-        <span>Periodo de analisis: 2015 — 2025</span>
+        <span>Los periodos disponibles se indican en cada visualización.</span>
       </div>
     </section>
   );

@@ -30,6 +30,7 @@ export function NavItem({ href, label, icon: Icon, badge, collapsed, onClick }: 
           : "text-muted-foreground hover:text-foreground"
       )}
       title={collapsed ? label : undefined}
+      aria-current={isActive ? "page" : undefined}
     >
       <Icon className={cn("h-4 w-4 shrink-0", isActive && "text-institucional")} />
       {!collapsed && (

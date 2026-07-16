@@ -3,10 +3,11 @@ import { getLineaTematicaBySlug, getIndicadoresByLinea } from "@/lib/supabase/qu
 
 export async function GET(
   _request: Request,
-  { params }: { params: { lineaSlug: string } }
+  { params }: { params: Promise<{ lineaSlug: string }> }
 ) {
   try {
-    const linea = await getLineaTematicaBySlug(params.lineaSlug);
+    const { lineaSlug } = await params;
+    const linea = await getLineaTematicaBySlug(lineaSlug);
     const indicadores = await getIndicadoresByLinea(linea.id);
     return NextResponse.json({ linea, indicadores });
   } catch {

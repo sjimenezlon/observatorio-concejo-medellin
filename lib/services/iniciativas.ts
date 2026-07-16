@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { MOCK_INICIATIVAS, type InitiativeMock } from "@/lib/mock-data/iniciativas";
-import { MOCK_AUTORES, type AutorMock } from "@/lib/mock-data/autores";
+import type { InitiativeMock } from "@/lib/mock-data/iniciativas";
+import type { AutorMock } from "@/lib/mock-data/autores";
 
 type DbRow = Record<string, unknown>;
 
@@ -16,9 +16,7 @@ export async function getIniciativasFromDb(): Promise<{
       .select("id, numero_radicado, titulo, descripcion, tipo, estado, fecha_radicacion, comision_id, linea_tematica_id, tags, trazabilidad, documento_url")
       .order("fecha_radicacion", { ascending: false }) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!dbIniciativasRaw?.length) {
-      return { iniciativas: MOCK_INICIATIVAS, autores: MOCK_AUTORES };
-    }
+    if (!dbIniciativasRaw?.length) return { iniciativas: [], autores: [] };
 
     const { data: dbAutoresRaw } = await (supabase
       .from("autores_iniciativa")
@@ -74,11 +72,11 @@ export async function getIniciativasFromDb(): Promise<{
     }));
 
     return {
-      iniciativas: iniciativas.length > 0 ? iniciativas : MOCK_INICIATIVAS,
-      autores: autores.length > 0 ? autores : MOCK_AUTORES,
+      iniciativas,
+      autores,
     };
   } catch {
-    return { iniciativas: MOCK_INICIATIVAS, autores: MOCK_AUTORES };
+    return { iniciativas: [], autores: [] };
   }
 }
 
@@ -96,9 +94,7 @@ export async function getIniciativaById(id: string): Promise<{
       .single() as unknown as Promise<{ data: DbRow | null }>);
 
     if (!iniRaw) {
-      // Try mock data as fallback
-      const mockIni = MOCK_INICIATIVAS.find((i) => i.id === id);
-      return { iniciativa: mockIni ?? null, autores: MOCK_AUTORES };
+      return { iniciativa: null, autores: [] };
     }
 
     const { data: comisionesRaw } = await (supabase
@@ -150,10 +146,9 @@ export async function getIniciativaById(id: string): Promise<{
       iniciativas_count: 0,
     }));
 
-    return { iniciativa, autores: autores.length > 0 ? autores : MOCK_AUTORES };
+    return { iniciativa, autores };
   } catch {
-    const mockIni = MOCK_INICIATIVAS.find((i) => i.id === id);
-    return { iniciativa: mockIni ?? null, autores: MOCK_AUTORES };
+    return { iniciativa: null, autores: [] };
   }
 }
 

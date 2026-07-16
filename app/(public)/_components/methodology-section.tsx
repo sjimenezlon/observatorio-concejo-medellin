@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Database, BarChart3, MapPin, RefreshCw, ArrowRight } from "lucide-react";
 
 const STATS = [
-  { icon: Database, value: "14", label: "Fuentes de datos", description: "Institucionales y oficiales" },
-  { icon: BarChart3, value: "247+", label: "Indicadores", description: "En 6 líneas temáticas" },
-  { icon: MapPin, value: "22", label: "Territorios", description: "Comunas y corregimientos" },
-  { icon: RefreshCw, value: "12", label: "Actualizaciones/año", description: "Datos verificados" },
+  { icon: Database, value: "01", label: "Fuente", description: "Origen y responsable identificados" },
+  { icon: RefreshCw, value: "02", label: "Actualización", description: "Fecha y periodicidad visibles" },
+  { icon: MapPin, value: "03", label: "Cobertura", description: "Territorio y población de referencia" },
+  { icon: BarChart3, value: "04", label: "Interpretación", description: "Unidad, tendencia y limitaciones" },
 ];
 
 export function MethodologySection() {
@@ -21,8 +21,7 @@ export function MethodologySection() {
             Rigor metodológico
           </h2>
           <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
-            Nuestros datos provienen de fuentes oficiales verificadas y siguen estrictos
-            protocolos de calidad para garantizar la confiabilidad de cada indicador.
+            Cada indicador debe poder rastrearse desde su visualización hasta la fuente, el periodo y la cobertura que le dan contexto.
           </p>
         </div>
 

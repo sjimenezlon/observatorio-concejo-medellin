@@ -46,6 +46,8 @@ export function ChatInput({ value, onChange, onSend, disabled }: ChatInputProps)
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Escribe tu pregunta sobre Medellín..."
+          aria-label="Pregunta para el asistente"
+          maxLength={2000}
           disabled={disabled}
           rows={1}
           className="flex-1 resize-none rounded-lg border border-input bg-background px-4 py-2.5 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -60,6 +62,7 @@ export function ChatInput({ value, onChange, onSend, disabled }: ChatInputProps)
           <span className="sr-only">Enviar</span>
         </Button>
       </div>
+      <p className="mx-auto mt-2 max-w-3xl text-right text-[11px] text-muted-foreground">{value.length}/2000</p>
     </div>
   );
 }

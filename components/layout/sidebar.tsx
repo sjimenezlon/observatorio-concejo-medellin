@@ -32,8 +32,8 @@ export function Sidebar() {
         </nav>
       </ScrollArea>
       <div className="border-t p-4">
-        <p className="text-xs text-muted-foreground mb-2">Ultima actualizacion</p>
-        <p className="text-sm font-medium">Febrero 2026</p>
+        <p className="text-xs font-medium text-muted-foreground">Uso responsable</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Verifica periodo, fuente y cobertura antes de citar.</p>
       </div>
     </aside>
   );

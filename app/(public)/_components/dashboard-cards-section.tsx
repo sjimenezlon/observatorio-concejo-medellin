@@ -3,6 +3,9 @@
 import { ThemeCard } from "./theme-card";
 import { SectionWrapper } from "@/components/shared/section-wrapper";
 import { THEMATIC_LINES } from "@/lib/constants";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 type LineData = {
   mainKpi: { label: string; value: number; unit: string; change: number; positiveIsGood: boolean };
@@ -14,55 +17,43 @@ type DashboardCardsSectionProps = {
   serverData?: Record<string, LineData>;
 };
 
-const fallbackData: Record<string, LineData> = {
-  seguridad: {
-    mainKpi: { label: "Tasa de homicidios", value: 16.8, unit: "por 100k", change: -12.3, positiveIsGood: false },
-    sparkline: [25, 23, 21, 19, 18, 17.5, 17, 16.8],
-    count: 42,
-  },
-  educacion: {
-    mainKpi: { label: "Cobertura neta", value: 96.8, unit: "%", change: 1.2, positiveIsGood: true },
-    sparkline: [92, 93, 94, 94.5, 95, 95.5, 96, 96.8],
-    count: 38,
-  },
-  economia: {
-    mainKpi: { label: "Tasa de desempleo", value: 10.2, unit: "%", change: -0.8, positiveIsGood: false },
-    sparkline: [14, 13, 12.5, 11.8, 11.2, 10.8, 10.5, 10.2],
-    count: 35,
-  },
-  movilidad: {
-    mainKpi: { label: "Pasajeros diarios", value: 892000, unit: "", change: 3.1, positiveIsGood: true },
-    sparkline: [750, 780, 800, 820, 840, 860, 880, 892],
-    count: 28,
-  },
-  ambiente: {
-    mainKpi: { label: "PM2.5 promedio", value: 28, unit: "\u00B5g/m\u00B3", change: 4.2, positiveIsGood: false },
-    sparkline: [32, 30, 29, 27, 26, 27, 28, 28],
-    count: 31,
-  },
-  salud: {
-    mainKpi: { label: "Cobertura vacunacion", value: 94.5, unit: "%", change: 2.1, positiveIsGood: true },
-    sparkline: [88, 89, 90, 91, 92, 93, 94, 94.5],
-    count: 33,
-  },
-};
-
 export function DashboardCardsSection({ serverData }: DashboardCardsSectionProps) {
-  const dataMap = serverData ?? fallbackData;
+  const dataMap = serverData ?? {};
 
   return (
     <SectionWrapper>
       <div className="mb-8">
-        <h2 className="font-serif text-2xl font-bold lg:text-3xl">Lineas Tematicas</h2>
+        <h2 className="font-serif text-2xl font-bold lg:text-3xl">Líneas temáticas</h2>
         <p className="mt-2 text-muted-foreground max-w-2xl">
-          Explore los indicadores clave de Medellin organizados en 6 lineas tematicas
-          de seguimiento al Plan de Desarrollo.
+          Explora los indicadores disponibles. Las tarjetas sin cifra señalan una cobertura pendiente, no un valor estimado.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {THEMATIC_LINES.map((line) => {
-          const data = dataMap[line.slug] ?? fallbackData[line.slug];
-          if (!data) return null;
+          const data = dataMap[line.slug];
+          if (!data) {
+            const Icon = line.icon;
+            return (
+              <Link key={line.slug} href={`/tematicas/${line.slug}`}>
+                <Card className="group h-full overflow-hidden transition hover:-translate-y-0.5 hover:shadow-card-hover">
+                  <div className="h-1" style={{ backgroundColor: line.color }} />
+                  <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl" style={{ backgroundColor: line.bgColor }}>
+                        <Icon className="h-5 w-5" style={{ color: line.color }} aria-hidden="true" />
+                      </span>
+                      <h3 className="text-sm font-semibold">{line.name}</h3>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm font-medium text-muted-foreground">Sin dato verificado disponible</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Consulta la sección para revisar cobertura y metodología.</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          }
           return (
             <ThemeCard
               key={line.slug}

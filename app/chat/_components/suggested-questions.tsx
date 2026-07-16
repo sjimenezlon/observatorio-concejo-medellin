@@ -9,7 +9,6 @@ import {
   Heart,
   type LucideIcon,
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
 
 type SuggestedQuestionsProps = {
   onSelect: (question: string) => void;
@@ -60,9 +59,10 @@ export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
       {SUGGESTIONS.map((suggestion) => {
         const Icon = suggestion.icon;
         return (
-          <Card
+          <button
+            type="button"
             key={suggestion.question}
-            className="cursor-pointer border border-border/60 p-4 transition-all hover:border-institucional/40 hover:shadow-card-hover"
+            className="cursor-pointer rounded-lg border border-border/60 bg-card p-4 text-left transition-all hover:border-institucional/40 hover:shadow-card-hover"
             onClick={() => onSelect(suggestion.question)}
           >
             <div className="flex items-start gap-3">
@@ -71,7 +71,7 @@ export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
                 {suggestion.question}
               </p>
             </div>
-          </Card>
+          </button>
         );
       })}
     </div>

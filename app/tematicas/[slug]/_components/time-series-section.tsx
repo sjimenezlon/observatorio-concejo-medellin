@@ -21,8 +21,8 @@ export function TimeSeriesSection({
         data={timeSeries}
         xKey="year"
         series={timeSeriesKeys}
-        title="Evolucion Historica"
-        source="Fuentes multiples — Observatorio Distrital"
+        title="Evolución histórica"
+        source="Fuentes documentadas en la ficha técnica de cada indicador"
         height={350}
       />
       {annotations.length > 0 && (

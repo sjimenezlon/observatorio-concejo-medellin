@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { TERRITORIES } from "@/lib/mock-data/territories";
 import type { TerritoryData, MapIndicatorData } from "@/lib/mock-data/types";
 import {
-  MAP_INDICATORS_DATA,
   MAP_INDICATOR_OPTIONS,
   type MapIndicatorOption,
 } from "@/lib/mock-data/map-indicators";
@@ -53,7 +52,7 @@ export async function getMapIndicatorData(): Promise<MapIndicatorData[]> {
       .select("id, slug")
       .eq("activo", true) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!indicadoresRaw?.length) return MAP_INDICATORS_DATA;
+    if (!indicadoresRaw?.length) return [];
 
     // Get all comunas and corregimientos
     const { data: territoriosRaw } = await (supabase
@@ -61,7 +60,7 @@ export async function getMapIndicatorData(): Promise<MapIndicatorData[]> {
       .select("id, codigo")
       .in("tipo", ["comuna", "corregimiento"]) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!territoriosRaw?.length) return MAP_INDICATORS_DATA;
+    if (!territoriosRaw?.length) return [];
 
     const territorioIds = territoriosRaw.map((t) => String(t.id));
     const territorioMap = new Map(
@@ -94,7 +93,7 @@ export async function getMapIndicatorData(): Promise<MapIndicatorData[]> {
       .gte("periodo", "2023")
       .order("periodo", { ascending: true }) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!datosRaw?.length) return MAP_INDICATORS_DATA;
+    if (!datosRaw?.length) return [];
 
     const indicadorMap = new Map(
       indicadoresRaw.map((ind) => [String(ind.id), String(ind.slug)])
@@ -120,10 +119,9 @@ export async function getMapIndicatorData(): Promise<MapIndicatorData[]> {
       });
     }
 
-    // If we got real data, use it; otherwise fall back to mock
-    return realData.length > 0 ? realData : MAP_INDICATORS_DATA;
+    return realData;
   } catch {
-    return MAP_INDICATORS_DATA;
+    return [];
   }
 }
 

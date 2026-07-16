@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getMockDataBySlug } from "@/lib/mock-data";
+import { THEMATIC_LINES } from "@/lib/constants";
 import type {
   KpiMock,
   TimeSeriesRow,
@@ -22,7 +22,7 @@ export async function getKPIsByLinea(lineaSlug: string): Promise<KpiMock[]> {
       .eq("slug", lineaSlug)
       .single() as unknown as Promise<{ data: DbRow | null }>);
 
-    if (!lineaRaw) return getMockDataBySlug(lineaSlug)?.kpis ?? [];
+    if (!lineaRaw) return [];
 
     const { data: indicadoresRaw } = await (supabase
       .from("indicadores")
@@ -31,7 +31,7 @@ export async function getKPIsByLinea(lineaSlug: string): Promise<KpiMock[]> {
       .eq("activo", true)
       .order("nombre") as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!indicadoresRaw?.length) return getMockDataBySlug(lineaSlug)?.kpis ?? [];
+    if (!indicadoresRaw?.length) return [];
 
     // Get MDE territory once
     const { data: mdeRaw } = await (supabase
@@ -70,7 +70,7 @@ export async function getKPIsByLinea(lineaSlug: string): Promise<KpiMock[]> {
 
     return kpis;
   } catch {
-    return getMockDataBySlug(lineaSlug)?.kpis ?? [];
+    return [];
   }
 }
 
@@ -79,10 +79,7 @@ export async function getKPIsByLinea(lineaSlug: string): Promise<KpiMock[]> {
 export async function getTimeSeriesByLinea(
   lineaSlug: string
 ): Promise<{ timeSeries: TimeSeriesRow[]; timeSeriesKeys: { key: string; name: string; color?: string }[] }> {
-  const fallback = () => {
-    const mock = getMockDataBySlug(lineaSlug);
-    return { timeSeries: mock?.timeSeries ?? [], timeSeriesKeys: mock?.timeSeriesKeys ?? [] };
-  };
+  const fallback = () => ({ timeSeries: [], timeSeriesKeys: [] as { key: string; name: string; color?: string }[] });
 
   try {
     const supabase = createClient();
@@ -161,7 +158,7 @@ export async function getTerritorialComparison(
       .eq("slug", lineaSlug)
       .single() as unknown as Promise<{ data: DbRow | null }>);
 
-    if (!lineaRaw) return getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    if (!lineaRaw) return [];
 
     const { data: indicadoresRaw } = await (supabase
       .from("indicadores")
@@ -171,7 +168,7 @@ export async function getTerritorialComparison(
       .order("nombre")
       .limit(1) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!indicadoresRaw?.length) return getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    if (!indicadoresRaw?.length) return [];
 
     const indicadorId = indicadoresRaw[0].id as string;
 
@@ -183,7 +180,7 @@ export async function getTerritorialComparison(
       .limit(1) as unknown as Promise<{ data: DbRow[] | null }>);
 
     const latestPeriodo = latestRaw?.[0]?.periodo as string | undefined;
-    if (!latestPeriodo) return getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    if (!latestPeriodo) return [];
 
     const { data: comunasRaw } = await (supabase
       .from("territorios")
@@ -191,7 +188,7 @@ export async function getTerritorialComparison(
       .eq("tipo", "comuna")
       .order("codigo") as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!comunasRaw?.length) return getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    if (!comunasRaw?.length) return [];
 
     const comparison: ComunaComparison[] = [];
     for (const comuna of comunasRaw) {
@@ -213,11 +210,9 @@ export async function getTerritorialComparison(
       }
     }
 
-    return comparison.length > 0
-      ? comparison
-      : getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    return comparison;
   } catch {
-    return getMockDataBySlug(lineaSlug)?.comunaComparison ?? [];
+    return [];
   }
 }
 
@@ -226,10 +221,7 @@ export async function getTerritorialComparison(
 export async function getAreaBreakdown(
   lineaSlug: string
 ): Promise<{ areaBreakdown: TimeSeriesRow[]; areaBreakdownKeys: { key: string; name: string; color?: string }[] }> {
-  const fallback = () => {
-    const mock = getMockDataBySlug(lineaSlug);
-    return { areaBreakdown: mock?.areaBreakdown ?? [], areaBreakdownKeys: mock?.areaBreakdownKeys ?? [] };
-  };
+  const fallback = () => ({ areaBreakdown: [], areaBreakdownKeys: [] as { key: string; name: string; color?: string }[] });
 
   try {
     const supabase = createClient();
@@ -289,8 +281,8 @@ export async function getAreaBreakdown(
       .map(([year, vals]) => ({ year, ...vals }));
 
     return {
-      areaBreakdown: areaBreakdown.length > 0 ? areaBreakdown : fallback().areaBreakdown,
-      areaBreakdownKeys: areaBreakdown.length > 0 ? areaBreakdownKeys : fallback().areaBreakdownKeys,
+      areaBreakdown,
+      areaBreakdownKeys: areaBreakdown.length > 0 ? areaBreakdownKeys : [],
     };
   } catch {
     return fallback();
@@ -309,7 +301,7 @@ export async function getRelatedInitiatives(lineaSlug: string) {
       .eq("slug", lineaSlug)
       .single() as unknown as Promise<{ data: DbRow | null }>);
 
-    if (!lineaRaw) return getMockDataBySlug(lineaSlug)?.relatedInitiatives ?? [];
+    if (!lineaRaw) return [];
 
     const { data: iniciativasRaw } = await (supabase
       .from("iniciativas")
@@ -318,7 +310,7 @@ export async function getRelatedInitiatives(lineaSlug: string) {
       .order("fecha_radicacion", { ascending: false })
       .limit(5) as unknown as Promise<{ data: DbRow[] | null }>);
 
-    if (!iniciativasRaw?.length) return getMockDataBySlug(lineaSlug)?.relatedInitiatives ?? [];
+    if (!iniciativasRaw?.length) return [];
 
     return iniciativasRaw.map((ini) => ({
       id: String(ini.id),
@@ -328,15 +320,15 @@ export async function getRelatedInitiatives(lineaSlug: string) {
       fecha: String(ini.fecha_radicacion),
     }));
   } catch {
-    return getMockDataBySlug(lineaSlug)?.relatedInitiatives ?? [];
+    return [];
   }
 }
 
 // ── Full thematic data ───────────────────────────────────────
 
 export async function getThematicData(lineaSlug: string): Promise<ThematicMockData | undefined> {
-  const mock = getMockDataBySlug(lineaSlug);
-  if (!mock) return undefined;
+  const line = THEMATIC_LINES.find((item) => item.slug === lineaSlug);
+  if (!line) return undefined;
 
   const [
     kpis,
@@ -353,13 +345,19 @@ export async function getThematicData(lineaSlug: string): Promise<ThematicMockDa
   ]);
 
   return {
-    ...mock,
-    kpis: kpis.length > 0 ? kpis : mock.kpis,
-    timeSeries: timeSeries.length > 0 ? timeSeries : mock.timeSeries,
-    timeSeriesKeys: timeSeriesKeys.length > 0 ? timeSeriesKeys : mock.timeSeriesKeys,
-    comunaComparison: comunaComparison.length > 0 ? comunaComparison : mock.comunaComparison,
-    areaBreakdown: areaBreakdown.length > 0 ? areaBreakdown : mock.areaBreakdown,
-    areaBreakdownKeys: areaBreakdownKeys.length > 0 ? areaBreakdownKeys : mock.areaBreakdownKeys,
-    relatedInitiatives: relatedInitiatives.length > 0 ? relatedInitiatives : mock.relatedInitiatives,
+    slug: lineaSlug,
+    name: line.name,
+    description: `Indicadores verificados de ${line.name.toLowerCase()}.`,
+    kpis,
+    timeSeries,
+    timeSeriesKeys,
+    comunaComparison,
+    areaBreakdown,
+    areaBreakdownKeys,
+    heatmap: [],
+    radar: [],
+    gauges: [],
+    relatedInitiatives,
+    annotations: [],
   };
 }

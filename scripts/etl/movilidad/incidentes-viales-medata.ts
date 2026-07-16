@@ -1,5 +1,5 @@
 import { log, startTimer } from "../config";
-import { normalizeComuna, getTerritorioId } from "../utils";
+import { normalizeComuna } from "../utils";
 import { loadIndicator } from "../load-indicators";
 import { getMedataPackage, getMedataRecords, findCsvResource } from "../medata-client";
 import type { DataPoint } from "../types";

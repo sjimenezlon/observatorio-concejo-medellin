@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Calendar, FileText } from "lucide-react";
+import { ArrowRight, Calendar, FileText, Inbox } from "lucide-react";
 
 const ESTADO_COLORS: Record<string, string> = {
   radicada: "bg-gray-100 text-gray-700",
@@ -26,45 +26,6 @@ const ESTADO_LABELS: Record<string, string> = {
   retirada: "Retirada",
 };
 
-const FALLBACK_INITIATIVES = [
-  {
-    id: "ini-001",
-    radicado: "AC-2025-001",
-    titulo: "Acuerdo de seguridad alimentaria y nutricional para el Distrito de Medellin",
-    tipo: "acuerdo",
-    estado: "segundo_debate",
-    fecha: "2025-03-15",
-    linea: "Salud",
-  },
-  {
-    id: "ini-002",
-    radicado: "PR-2025-008",
-    titulo: "Proposicion de control politico sobre calidad del aire en el Valle de Aburra",
-    tipo: "proposicion",
-    estado: "en_comision",
-    fecha: "2025-04-02",
-    linea: "Medio Ambiente",
-  },
-  {
-    id: "ini-003",
-    radicado: "AC-2025-003",
-    titulo: "Acuerdo para la modernizacion del sistema integrado de transporte publico",
-    tipo: "acuerdo",
-    estado: "primer_debate",
-    fecha: "2025-03-28",
-    linea: "Movilidad",
-  },
-  {
-    id: "ini-004",
-    radicado: "DB-2025-002",
-    titulo: "Debate de control sobre ejecucion presupuestal del sector educacion 2024",
-    tipo: "debate",
-    estado: "aprobada",
-    fecha: "2025-02-20",
-    linea: "Educacion",
-  },
-];
-
 type Initiative = {
   id: string;
   radicado: string;
@@ -80,7 +41,7 @@ type Props = {
 };
 
 export function RecentInitiativesSection({ serverInitiatives }: Props) {
-  const initiatives = serverInitiatives ?? FALLBACK_INITIATIVES;
+  const initiatives = serverInitiatives ?? [];
 
   return (
     <section className="py-16">
@@ -88,7 +49,7 @@ export function RecentInitiativesSection({ serverInitiatives }: Props) {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Ultimas iniciativas
+              Últimas iniciativas
             </h2>
             <p className="mt-1 text-muted-foreground">
               Seguimiento en tiempo real de la actividad legislativa del Concejo
@@ -102,6 +63,17 @@ export function RecentInitiativesSection({ serverInitiatives }: Props) {
           </Button>
         </div>
 
+        {initiatives.length === 0 ? (
+          <div className="rounded-2xl border border-dashed bg-muted/25 px-6 py-10 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
+              <Inbox className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h3 className="mt-4 font-semibold">Aún no hay iniciativas verificadas</h3>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+              Esta sección se activará cuando existan registros con radicado, fecha y trazabilidad validados. No mostramos ejemplos como si fueran datos oficiales.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {initiatives.map((initiative) => (
             <Card key={initiative.id} className="hover:shadow-md transition-shadow">
@@ -131,6 +103,7 @@ export function RecentInitiativesSection({ serverInitiatives }: Props) {
             </Card>
           ))}
         </div>
+        )}
 
         <div className="mt-6 text-center sm:hidden">
           <Button variant="outline" asChild>

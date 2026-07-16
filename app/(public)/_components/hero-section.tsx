@@ -2,122 +2,104 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, BarChart3, Map, FileText, Bot } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  BookCheck,
+  Database,
+  FileSearch,
+  Map,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AnimatedCounter } from "@/components/shared/animated-counter";
-
-const stats = [
-  { label: "Indicadores", value: 247, suffix: "+" },
-  { label: "Comunas", value: 16, suffix: "" },
-  { label: "Iniciativas", value: 1842, suffix: "" },
-  { label: "Fuentes de datos", value: 14, suffix: "" },
-];
+import type { LandingSummary } from "@/lib/services/landing";
 
 const quickLinks = [
-  { label: "Dashboard", href: "/", icon: BarChart3 },
-  { label: "Mapa", href: "/mapa", icon: Map },
-  { label: "Iniciativas", href: "/iniciativas", icon: FileText },
-  { label: "Asistente IA", href: "/chat", icon: Bot },
+  { label: "Explorar indicadores", detail: "Seis líneas temáticas", href: "/tematicas", icon: BarChart3 },
+  { label: "Consultar el mapa", detail: "Cobertura territorial", href: "/mapa", icon: Map },
+  { label: "Revisar iniciativas", detail: "Estado y trazabilidad", href: "/iniciativas", icon: FileSearch },
+  { label: "Ver metodología", detail: "Fuentes y definiciones", href: "/anexo-tecnico", icon: BookCheck },
 ];
 
-export function HeroSection() {
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-institucional via-institucional-700 to-institucional-900 text-white">
-      <div className="absolute inset-0 opacity-10">
-        <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="hero-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="0.5" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hero-grid)" />
-        </svg>
-      </div>
+export function HeroSection({ summary }: { summary: LandingSummary }) {
+  const updatedLabel = summary.updatedAt
+    ? new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric" }).format(
+        new Date(summary.updatedAt)
+      )
+    : "Actualización pendiente";
 
-      <div className="relative mx-auto max-w-7xl px-4 py-16 lg:px-6 lg:py-24">
-        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7 }}
-          >
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm mb-6 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-dorado animate-pulse" />
-              Datos actualizados — Febrero 2026
+  const stats = [
+    { label: "Indicadores activos", value: summary.indicatorCount, icon: BarChart3 },
+    { label: "Territorios registrados", value: summary.territoryCount, icon: Map },
+    { label: "Iniciativas verificadas", value: summary.initiativeCount, icon: FileSearch },
+    { label: "Fuentes documentadas", value: summary.sourceCount, icon: Database },
+  ];
+
+  return (
+    <section className="relative overflow-hidden bg-institucional text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(201,169,78,.2),transparent_34%),linear-gradient(135deg,rgba(255,255,255,.05),transparent_45%)]" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:px-8 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-14">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85">
+              <ShieldCheck className="h-4 w-4 text-dorado-300" aria-hidden="true" />
+              Entorno interno · última revisión: {updatedLabel}
             </div>
 
-            <h1 className="font-serif text-4xl font-bold leading-tight lg:text-5xl xl:text-6xl">
-              Observatorio Distrital del{" "}
-              <span className="text-dorado">Concejo de Medellin</span>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-dorado-300">
+              Concejo Distrital de Medellín
+            </p>
+            <h1 className="mt-3 max-w-3xl font-serif text-4xl font-bold leading-[1.08] sm:text-5xl xl:text-6xl">
+              Evidencia clara para hacer seguimiento a la ciudad.
             </h1>
-
-            <p className="mt-4 text-lg text-white/80 max-w-xl leading-relaxed">
-              Plataforma de datos abiertos para el seguimiento, analisis y control
-              politico del Distrito de Medellin. Una alianza entre el Concejo de
-              Medellin y la Universidad EAFIT.
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
+              Consulta indicadores, tendencias y fuentes de Medellín en un solo lugar. Cada cifra debe leerse con su periodo, cobertura y nota metodológica.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" className="bg-dorado text-institucional hover:bg-dorado-400 font-semibold" asChild>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" className="min-h-12 bg-dorado text-institucional hover:bg-dorado-300" asChild>
                 <Link href="/tematicas">
                   Explorar indicadores
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10" asChild>
-                <Link href="/productos">Ver publicaciones</Link>
+              <Button size="lg" variant="outline" className="min-h-12 border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild>
+                <Link href="/anexo-tecnico">Entender los datos</Link>
               </Button>
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-            className="space-y-8"
-          >
-            <div className="grid grid-cols-2 gap-4">
-              {stats.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + i * 0.1 }}
-                  className="rounded-xl bg-white/10 backdrop-blur p-5 text-center"
-                >
-                  <AnimatedCounter
-                    value={stat.value}
-                    suffix={stat.suffix}
-                    className="text-3xl font-bold text-dorado"
-                  />
-                  <p className="mt-1 text-sm text-white/70">{stat.label}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.08 }} className="rounded-3xl border border-white/15 bg-white/10 p-4 shadow-2xl shadow-black/10 backdrop-blur-sm sm:p-6">
+            <p className="mb-4 text-sm font-semibold text-white">¿Qué quieres consultar?</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {quickLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="flex items-center gap-3 rounded-lg bg-white/5 border border-white/10 p-3 text-sm hover:bg-white/10 transition-colors"
-                >
-                  <link.icon className="h-5 w-5 text-dorado" />
-                  {link.label}
+                <Link key={link.href} href={link.href} className="group flex min-h-[76px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-3.5 transition hover:border-dorado/50 hover:bg-white/10">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-dorado/15 text-dorado-300">
+                    <link.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">{link.label}</span>
+                    <span className="mt-0.5 block text-xs text-white/60">{link.detail}</span>
+                  </span>
                 </Link>
               ))}
             </div>
           </motion.div>
         </div>
-      </div>
 
-      <div className="absolute bottom-0 left-0 right-0">
-        <svg viewBox="0 0 1440 60" fill="none" className="w-full">
-          <path
-            d="M0 60V30C240 0 480 0 720 30C960 60 1200 60 1440 30V60H0Z"
-            className="fill-background"
-          />
-        </svg>
+        <dl className="mt-10 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/15 bg-black/10 lg:mt-14 lg:grid-cols-4">
+          {stats.map((stat, index) => (
+            <div key={stat.label} className={`p-4 sm:p-5 ${index % 2 ? "border-l border-white/10" : ""} ${index > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${index === 2 ? "lg:border-l" : ""}`}>
+              <dt className="flex items-center gap-2 text-xs text-white/65">
+                <stat.icon className="h-4 w-4 text-dorado-300" aria-hidden="true" />
+                {stat.label}
+              </dt>
+              <dd className="mt-2 font-serif text-3xl font-bold text-white">
+                {stat.value.toLocaleString("es-CO")}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

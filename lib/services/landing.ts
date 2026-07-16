@@ -16,10 +16,19 @@ type LineData = {
   count: number;
 };
 
+export type LandingSummary = {
+  indicatorCount: number;
+  territoryCount: number;
+  initiativeCount: number;
+  sourceCount: number;
+  updatedAt: string | null;
+};
+
 type LandingPageData = {
   tickerItems: TickerItem[] | undefined;
   dashboardCards: Record<string, LineData> | undefined;
   choroplethData: Record<string, ChoroplethDatum[]> | undefined;
+  summary: LandingSummary;
 };
 
 // Map indicator slugs to user-friendly labels
@@ -45,17 +54,45 @@ const LINE_LEAD_INDICATOR: Record<string, { slug: string; positiveIsGood: boolea
 };
 
 export async function getLandingPageData(): Promise<LandingPageData> {
+  const emptySummary: LandingSummary = {
+    indicatorCount: 0,
+    territoryCount: 0,
+    initiativeCount: 0,
+    sourceCount: 0,
+    updatedAt: null,
+  };
+
   try {
     const supabase = createClient();
 
     // Fetch all active indicators with their latest values
     const { data: indicadoresRaw } = await (supabase
       .from("indicadores")
-      .select("id, nombre, slug, unidad_medida, ultimo_valor, variacion_porcentual, linea_tematica_id")
+      .select("id, nombre, slug, unidad_medida, ultimo_valor, variacion_porcentual, linea_tematica_id, updated_at")
       .eq("activo", true) as unknown as Promise<{ data: DbRow[] | null }>);
 
+    const [territoriesResult, initiativesResult, sourcesResult] = await Promise.all([
+      supabase.from("territorios").select("id", { count: "exact", head: true }),
+      supabase.from("iniciativas").select("id", { count: "exact", head: true }),
+      supabase.from("fuentes_datos").select("id", { count: "exact", head: true }),
+    ]);
+
+    const updatedAt = (indicadoresRaw ?? [])
+      .map((indicator) => String(indicator.updated_at ?? ""))
+      .filter(Boolean)
+      .sort()
+      .at(-1) ?? null;
+
+    const summary: LandingSummary = {
+      indicatorCount: indicadoresRaw?.length ?? 0,
+      territoryCount: territoriesResult.count ?? 0,
+      initiativeCount: initiativesResult.count ?? 0,
+      sourceCount: sourcesResult.count ?? 0,
+      updatedAt,
+    };
+
     if (!indicadoresRaw?.length) {
-      return { tickerItems: undefined, dashboardCards: undefined, choroplethData: undefined };
+      return { tickerItems: undefined, dashboardCards: undefined, choroplethData: undefined, summary };
     }
 
     // Get lineas tematicas
@@ -208,8 +245,9 @@ export async function getLandingPageData(): Promise<LandingPageData> {
       tickerItems: tickerItems.length > 0 ? tickerItems : undefined,
       dashboardCards: Object.keys(dashboardCards).length > 0 ? dashboardCards : undefined,
       choroplethData,
+      summary,
     };
   } catch {
-    return { tickerItems: undefined, dashboardCards: undefined, choroplethData: undefined };
+    return { tickerItems: undefined, dashboardCards: undefined, choroplethData: undefined, summary: emptySummary };
   }
 }

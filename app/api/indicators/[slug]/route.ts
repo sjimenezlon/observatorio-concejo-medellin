@@ -3,10 +3,11 @@ import { getIndicadorBySlug, getIndicadorTimeSeries } from "@/lib/supabase/queri
 
 export async function GET(
   _request: Request,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    const indicador = await getIndicadorBySlug(params.slug);
+    const { slug } = await params;
+    const indicador = await getIndicadorBySlug(slug);
     const timeSeries = await getIndicadorTimeSeries(indicador.id);
     return NextResponse.json({ indicador, timeSeries });
   } catch {

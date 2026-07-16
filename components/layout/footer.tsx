@@ -10,14 +10,12 @@ const footerLinks = {
   ],
   recursos: [
     { label: "Publicaciones", href: "/productos" },
-    { label: "Datos Abiertos", href: "#" },
+    { label: "Fuentes de datos", href: "/anexo-tecnico" },
     { label: "Metodología", href: "/anexo-tecnico" },
-    { label: "API", href: "#" },
   ],
   institucional: [
     { label: "Concejo de Medellin", href: "https://www.concejodemedellin.gov.co" },
     { label: "Universidad EAFIT", href: "https://www.eafit.edu.co" },
-    { label: "Contacto", href: "#" },
   ],
 };
 
@@ -33,12 +31,11 @@ export function Footer() {
               </div>
               <div>
                 <p className="font-semibold">Observatorio Distrital</p>
-                <p className="text-xs text-white/60">Concejo de Medellin</p>
+                <p className="text-xs text-white/60">Concejo de Medellín</p>
               </div>
             </div>
             <p className="text-sm text-white/70 leading-relaxed">
-              Plataforma de datos abiertos para el seguimiento y control politico
-              del Distrito de Medellin.
+              Herramienta interna para consultar indicadores y hacer seguimiento al Distrito de Medellín.
             </p>
           </div>
 
@@ -89,8 +86,8 @@ export function Footer() {
         <Separator className="my-8 bg-white/10" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>&copy; {new Date().getFullYear()} Concejo de Medellin. Todos los derechos reservados.</p>
-          <p>Desarrollado en alianza con Universidad EAFIT</p>
+          <p>&copy; {new Date().getFullYear()} Concejo de Medellín. Uso interno.</p>
+          <p>Verifica fuente, periodo y cobertura antes de citar.</p>
         </div>
       </div>
     </footer>

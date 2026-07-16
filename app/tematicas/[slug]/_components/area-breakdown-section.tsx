@@ -18,8 +18,8 @@ export function AreaBreakdownSection({
         data={areaBreakdown}
         xKey="year"
         series={areaBreakdownKeys}
-        title="Desagregacion por Categoria"
-        source="Fuentes multiples — Observatorio Distrital"
+        title="Desagregación por indicador"
+        source="Fuentes documentadas en la ficha técnica de cada indicador"
         height={350}
         stacked
       />

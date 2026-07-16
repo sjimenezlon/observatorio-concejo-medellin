@@ -26,7 +26,7 @@ export function ComparativeBarSection({
         xKey="nombre"
         series={[{ key: "valor", name: "Valor", color: lineColor }]}
         title="Comparativo por Comunas"
-        source="Observatorio Distrital — Datos 2025"
+        source="Último periodo con cobertura territorial disponible"
         height={350}
         layout="vertical"
       />

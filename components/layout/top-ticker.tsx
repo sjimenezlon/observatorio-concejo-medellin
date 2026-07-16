@@ -19,10 +19,10 @@ export function TopTicker({ items, className }: TopTickerProps) {
   const duplicated = [...items, ...items];
 
   return (
-    <div className={cn("overflow-hidden bg-institucional text-white text-xs py-1.5", className)}>
-      <div className="flex animate-ticker-scroll whitespace-nowrap">
+    <div className={cn("overflow-hidden border-t border-white/10 bg-institucional text-xs text-white", className)} aria-label="Indicadores destacados">
+      <div className="flex animate-ticker-scroll whitespace-nowrap py-2 motion-reduce:animate-none motion-reduce:overflow-x-auto">
         {duplicated.map((item, i) => (
-          <div key={i} className="flex items-center gap-3 px-6">
+          <div key={i} className="flex items-center gap-3 px-6" aria-hidden={i >= items.length}>
             <span className="text-white/70">{item.label}</span>
             <span className="font-semibold">
               {formatNumber(item.value)}{item.unit}

@@ -101,6 +101,9 @@ export function ChatPageClient() {
     <div className="flex h-full">
       {/* Chat area */}
       <div className="flex flex-1 flex-col min-w-0">
+        <div className="border-b bg-amber-50 px-4 py-2 text-center text-xs leading-relaxed text-amber-950">
+          La IA puede equivocarse. Verifica cualquier cifra en el indicador y su ficha técnica antes de usarla.
+        </div>
         {/* Messages area */}
         <div className="flex flex-1 flex-col overflow-hidden">
           {messages.length === 0 && !isLoading ? (

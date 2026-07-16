@@ -1,5 +1,4 @@
-import { log, startTimer } from "../config";
-import { normalizeComuna } from "../utils";
+import { log } from "../config";
 import { loadIndicator } from "../load-indicators";
 import type { DataPoint } from "../types";
 
@@ -17,7 +16,6 @@ const STATION_COMUNA_MAP: Record<string, string> = {
 };
 
 export async function loadCalidadAireEstaciones(): Promise<number> {
-  const elapsed = startTimer();
   log("info", "Loading calidad del aire per-estacion from Area Metropolitana...");
 
   try {

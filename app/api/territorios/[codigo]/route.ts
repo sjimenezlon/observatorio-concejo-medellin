@@ -3,10 +3,11 @@ import { getTerritorioByCode, getTerritorioIndicadores } from "@/lib/supabase/qu
 
 export async function GET(
   _request: Request,
-  { params }: { params: { codigo: string } }
+  { params }: { params: Promise<{ codigo: string }> }
 ) {
   try {
-    const territorio = await getTerritorioByCode(params.codigo);
+    const { codigo } = await params;
+    const territorio = await getTerritorioByCode(codigo);
     const indicadores = await getTerritorioIndicadores(territorio.id);
     return NextResponse.json({ territorio, indicadores });
   } catch {

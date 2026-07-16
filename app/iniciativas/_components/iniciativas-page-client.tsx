@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { MOCK_INICIATIVAS, type InitiativeMock } from "@/lib/mock-data/iniciativas";
-import { MOCK_AUTORES, type AutorMock } from "@/lib/mock-data/autores";
+import type { InitiativeMock } from "@/lib/mock-data/iniciativas";
+import type { AutorMock } from "@/lib/mock-data/autores";
 import { StatsSummary } from "./stats-summary";
 import { FilterBarIniciativas } from "./filter-bar-iniciativas";
 import { ViewToggle } from "./view-toggle";
@@ -19,9 +19,8 @@ type Props = {
 };
 
 export function IniciativasPageClient({ serverIniciativas, serverAutores }: Props) {
-  // Use server data if available, fall back to mock
-  const allIniciativas = serverIniciativas ?? MOCK_INICIATIVAS;
-  const allAutores = serverAutores ?? MOCK_AUTORES;
+  const allIniciativas = useMemo(() => serverIniciativas ?? [], [serverIniciativas]);
+  const allAutores = useMemo(() => serverAutores ?? [], [serverAutores]);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,6 +131,15 @@ export function IniciativasPageClient({ serverIniciativas, serverAutores }: Prop
           iniciativa.
         </p>
       </div>
+
+      {allIniciativas.length === 0 && (
+        <div className="rounded-2xl border border-dashed bg-muted/25 px-6 py-10 text-center">
+          <h2 className="font-serif text-xl font-bold">Sin registros verificados</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+            El repositorio no tiene iniciativas validadas para mostrar. Los ejemplos de desarrollo fueron retirados de la vista productiva.
+          </p>
+        </div>
+      )}
 
       {/* Stats Summary */}
       <StatsSummary iniciativas={filteredIniciativas} />

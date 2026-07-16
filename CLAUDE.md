@@ -4,13 +4,13 @@
 A Next.js 14 data observatory platform for the Concejo de Medellin (city council). Displays open data indicators, legislative initiatives, territorial analysis, and analytical products across 6 thematic lines.
 
 ## Tech Stack
-- **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Recharts, Mapbox GL
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Recharts, D3
 - **Backend**: Supabase (PostgreSQL), Server Components for data fetching
 - **ETL**: Custom TypeScript scripts using SOCRATA API (datos.gov.co), CKAN API (MEData), and ArcGIS REST (GeoMedellin)
 - **Deployment**: Vercel
 
 ## Key Architecture Decisions
-- **Hybrid data strategy**: Services layer (`lib/services/`) tries Supabase first, falls back to mock data (`lib/mock-data/`)
+- **Data strategy**: Services use server-only Supabase access and return explicit empty states when verified data is unavailable
 - **Server Components**: Pages fetch data server-side, pass to client components as props
 - **ETL scripts**: Run via `tsx` (TypeScript execution), orchestrated by `scripts/etl/run-all.ts`
 - **GeoJSON**: Real boundaries from GeoMedellin ArcGIS Hub, stored in `public/geojson/`
@@ -27,13 +27,13 @@ app/                    # Next.js App Router pages
   chat/                 # AI assistant (dynamic DB-powered system prompt)
   api/admin/            # Admin API endpoints
 lib/
-  services/             # Data service layer (Supabase + mock fallback)
+  services/             # Server-only Supabase data service layer
     landing.ts          # Landing page data fetcher
     indicadores.ts      # Thematic dashboard data (KPIs, time series, area breakdown, related initiatives)
     iniciativas.ts      # Initiatives + getIniciativaById
     territorios.ts      # Map data (real per-comuna indicator data from DB)
   supabase/             # Supabase client configs
-  mock-data/            # Mock data (fallback when DB is empty)
+  mock-data/            # Legacy type names and UI catalogs; no fictitious records
   types/                # TypeScript types including database.ts
 data/
   sources.json          # Master data sources config (all 17+ datasets documented)
@@ -90,15 +90,13 @@ See `data/sources.json` for the complete configuration. Key sources:
 Required:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 Optional:
 - `SOCRATA_APP_TOKEN` (increases rate limit on datos.gov.co from 1k/hr to 50k/hr)
-- `NEXT_PUBLIC_MAPBOX_TOKEN` (Mapbox GL JS for map rendering)
 - `CLAUDE_API_KEY` (Anthropic API for chat assistant)
 
 ## Database Schema
-17 tables across 12 migrations. Key tables:
+17 tables across 13 migrations. Key tables:
 - `territorios`: 22 rows (MDE + 16 comunas + 5 corregimientos)
 - `lineas_tematicas`: 6 thematic lines
 - `indicadores`: 25+ indicators with slug-based upsert, fuente_datos linked
@@ -115,4 +113,4 @@ All frontend pages fetch data through the service layer (`lib/services/`):
 - **Map page**: `getMapIndicatorData()` returns real per-comuna data from DB
 - **Initiative detail**: `getIniciativaById()` fetches from Supabase
 - **Chat assistant**: Dynamic system prompt built from latest DB indicator values
-- All components accept `serverData` props and fall back to mock when DB is empty
+- Data views accept `serverData` props and show a clear coverage state when the database is empty

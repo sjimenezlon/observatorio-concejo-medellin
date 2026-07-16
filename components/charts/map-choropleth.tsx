@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { geoMercator, geoPath } from "d3";
+import type { FeatureCollection, Geometry } from "geojson";
 import { ChartWrapper } from "./chart-wrapper";
 import type { BaseChartProps, ChoroplethDatum } from "@/lib/types/chart";
+
+type ComunaProperties = { codigo?: string; nombre?: string };
 
 type ObMapChoroplethProps = BaseChartProps & {
   data: ChoroplethDatum[];
@@ -22,100 +26,95 @@ export function ObMapChoropleth({
   onComunaClick,
   onComunaHover,
 }: ObMapChoroplethProps) {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const [mapLoaded, setMapLoaded] = useState(false);
+  const [geojson, setGeojson] = useState<FeatureCollection<Geometry, ComunaProperties> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const width = 720;
 
   useEffect(() => {
-    if (!mapContainer.current || mapRef.current) return;
-
-    const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!token) return;
-
-    import("mapbox-gl").then((mapboxgl) => {
-      mapboxgl.default.accessToken = token;
-
-      const map = new mapboxgl.default.Map({
-        container: mapContainer.current!,
-        style: "mapbox://styles/mapbox/light-v11",
-        center: [-75.5636, 6.2518],
-        zoom: 11.5,
-        attributionControl: false,
+    const controller = new AbortController();
+    fetch(geojsonUrl, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("No fue posible cargar los límites territoriales.");
+        return response.json();
+      })
+      .then((value) => setGeojson(value as FeatureCollection<Geometry, ComunaProperties>))
+      .catch((reason: unknown) => {
+        if ((reason as { name?: string }).name !== "AbortError") {
+          setError("No fue posible cargar los límites territoriales.");
+        }
       });
+    return () => controller.abort();
+  }, [geojsonUrl]);
 
-      map.addControl(new mapboxgl.default.NavigationControl(), "top-right");
+  const renderedFeatures = useMemo(() => {
+    if (!geojson) return [];
+    const projection = geoMercator().fitExtent(
+      [[18, 18], [width - 18, height - 18]],
+      geojson
+    );
+    const path = geoPath(projection);
+    const datumByCode = new Map(data.map((datum) => [datum.codigo, datum]));
 
-      map.on("load", () => {
-        setMapLoaded(true);
-
-        map.addSource("comunas", {
-          type: "geojson",
-          data: geojsonUrl,
-        });
-
-        const colorExpression: unknown[] = ["match", ["get", "codigo"]];
-        data.forEach((d) => {
-          if (d.color) {
-            colorExpression.push(d.codigo, d.color);
-          }
-        });
-        colorExpression.push("#E5E7EB");
-
-        map.addLayer({
-          id: "comunas-fill",
-          type: "fill",
-          source: "comunas",
-          paint: {
-            "fill-color": colorExpression as mapboxgl.Expression,
-            "fill-opacity": 0.7,
-          },
-        });
-
-        map.addLayer({
-          id: "comunas-border",
-          type: "line",
-          source: "comunas",
-          paint: {
-            "line-color": "#1B3A5C",
-            "line-width": 1,
-          },
-        });
-
-        map.on("click", "comunas-fill", (e) => {
-          const feature = e.features?.[0];
-          if (feature && onComunaClick) {
-            onComunaClick(feature.properties?.codigo);
-          }
-        });
-
-        map.on("mousemove", "comunas-fill", (e) => {
-          map.getCanvas().style.cursor = "pointer";
-          const feature = e.features?.[0];
-          if (feature && onComunaHover) {
-            const codigo = feature.properties?.codigo;
-            const datum = data.find((d) => d.codigo === codigo);
-            onComunaHover(datum || null);
-          }
-        });
-
-        map.on("mouseleave", "comunas-fill", () => {
-          map.getCanvas().style.cursor = "";
-          onComunaHover?.(null);
-        });
-      });
-
-      mapRef.current = map;
+    return geojson.features.map((feature) => {
+      const codigo = String(feature.properties?.codigo ?? "");
+      const datum = datumByCode.get(codigo);
+      return {
+        codigo,
+        nombre: datum?.nombre ?? feature.properties?.nombre ?? codigo,
+        path: path(feature) ?? "",
+        datum,
+      };
     });
-
-    return () => {
-      mapRef.current?.remove();
-      mapRef.current = null;
-    };
-  }, [data, geojsonUrl, onComunaClick, onComunaHover]);
+  }, [data, geojson, height]);
 
   return (
-    <ChartWrapper title={title} source={source} height={height} className={className} loading={loading || !mapLoaded}>
-      <div ref={mapContainer} style={{ height }} className="rounded-md overflow-hidden" />
+    <ChartWrapper
+      title={title}
+      source={source}
+      height={height}
+      className={className}
+      loading={loading || (!geojson && !error)}
+      error={error}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-labelledby="choropleth-title choropleth-description"
+        className="h-auto w-full rounded-xl bg-slate-50"
+      >
+        <title id="choropleth-title">Mapa por comunas de Medellín</title>
+        <desc id="choropleth-description">
+          Mapa interactivo. Usa Tab para recorrer las comunas y consultar su valor.
+        </desc>
+        {renderedFeatures.map((feature) => (
+          <path
+            key={feature.codigo}
+            d={feature.path}
+            fill={feature.datum?.color ?? "#e2e8f0"}
+            stroke="#ffffff"
+            strokeWidth={2}
+            role={feature.datum ? "button" : undefined}
+            tabIndex={feature.datum ? 0 : undefined}
+            aria-label={
+              feature.datum
+                ? `${feature.nombre}: ${feature.datum.valor.toLocaleString("es-CO")}`
+                : `${feature.nombre}: sin dato disponible`
+            }
+            className={feature.datum ? "cursor-pointer outline-none transition hover:brightness-95 focus:stroke-institucional focus:stroke-[4px]" : undefined}
+            onMouseEnter={() => onComunaHover?.(feature.datum ?? null)}
+            onMouseLeave={() => onComunaHover?.(null)}
+            onFocus={() => onComunaHover?.(feature.datum ?? null)}
+            onBlur={() => onComunaHover?.(null)}
+            onClick={() => feature.datum && onComunaClick?.(feature.codigo)}
+            onKeyDown={(event) => {
+              if (feature.datum && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                onComunaClick?.(feature.codigo);
+              }
+            }}
+          />
+        ))}
+      </svg>
     </ChartWrapper>
   );
 }

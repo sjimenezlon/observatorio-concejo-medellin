@@ -1,21 +1,24 @@
 import { notFound } from "next/navigation";
-import { MOCK_PRODUCTOS } from "@/lib/mock-data/productos";
+import { getProductoBySlug, getProductos } from "@/lib/services/productos";
 import { ProductDetail } from "./_components/product-detail";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return MOCK_PRODUCTOS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const products = await getProductos();
+  return products.map((product) => ({ slug: product.slug }));
 }
 
-export function generateMetadata({ params }: Props) {
-  const product = MOCK_PRODUCTOS.find((p) => p.slug === params.slug);
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const product = await getProductoBySlug(slug);
   if (!product) return { title: "No encontrado" };
   return { title: product.titulo };
 }
 
-export default function ProductoDetailPage({ params }: Props) {
-  const product = MOCK_PRODUCTOS.find((p) => p.slug === params.slug);
+export default async function ProductoDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const product = await getProductoBySlug(slug);
   if (!product) notFound();
   return <ProductDetail product={product} />;
 }

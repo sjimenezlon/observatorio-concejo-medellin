@@ -11,6 +11,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
       <Header onMobileMenuToggle={() => setMobileMenuOpen(true)} />
       <div className="flex flex-1">
         <Sidebar />
@@ -18,7 +19,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           open={mobileMenuOpen}
           onClose={() => setMobileMenuOpen(false)}
         />
-        <main className="flex-1 overflow-auto">{children}</main>
+        <main id="contenido-principal" tabIndex={-1} className="min-w-0 flex-1 overflow-auto">{children}</main>
       </div>
       <Footer />
     </div>

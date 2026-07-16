@@ -2,20 +2,20 @@
 
 import { useState, useMemo } from "react";
 import { SearchX } from "lucide-react";
-import { MOCK_PRODUCTOS } from "@/lib/mock-data/productos";
+import type { ProductoMock } from "@/lib/mock-data/productos";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterBarProductos } from "./filter-bar-productos";
 import { ProductGrid } from "./product-grid";
 import { ProductList } from "./product-list";
 
-export function ProductosPageClient() {
+export function ProductosPageClient({ products }: { products: ProductoMock[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTipo, setSelectedTipo] = useState("todos");
   const [selectedLinea, setSelectedLinea] = useState("todas");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   const filteredProductos = useMemo(() => {
-    return MOCK_PRODUCTOS.filter((producto) => {
+    return products.filter((producto) => {
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
@@ -42,7 +42,7 @@ export function ProductosPageClient() {
 
       return true;
     });
-  }, [searchQuery, selectedTipo, selectedLinea]);
+  }, [products, searchQuery, selectedTipo, selectedLinea]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
@@ -57,6 +57,15 @@ export function ProductosPageClient() {
         </p>
       </div>
 
+      {products.length === 0 ? (
+        <div className="rounded-2xl border border-dashed bg-muted/25 px-6 py-12 text-center">
+          <h2 className="font-serif text-xl font-bold">No hay publicaciones verificadas</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Los borradores y contenidos de demostración no se muestran en este entorno. Esta sección se activará cuando cada publicación tenga autoría, fecha y fuentes validadas.
+          </p>
+        </div>
+      ) : (
+      <>
       {/* Filters */}
       <div className="mb-6">
         <FilterBarProductos
@@ -73,7 +82,7 @@ export function ProductosPageClient() {
 
       {/* Results count */}
       <p className="text-sm text-muted-foreground mb-4">
-        Mostrando {filteredProductos.length} de {MOCK_PRODUCTOS.length} productos
+        Mostrando {filteredProductos.length} de {products.length} productos
       </p>
 
       {/* Content */}
@@ -95,6 +104,8 @@ export function ProductosPageClient() {
         <ProductGrid productos={filteredProductos} />
       ) : (
         <ProductList productos={filteredProductos} />
+      )}
+      </>
       )}
     </div>
   );
