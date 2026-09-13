@@ -40,7 +40,7 @@
     "framer-motion": "^12.34.0",
     "lucide-react": "^0.564.0",
     "mapbox-gl": "^3.18.1",
-    "next": "14.2.35",
+    "next": "15.5.24",
     "pg": "^8.18.0",
     "react": "^18",
     "react-dom": "^18",
